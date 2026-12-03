@@ -6,7 +6,7 @@
    LAYOUT: cabecera navy, filtros, lista agrupada por tipo; panel de nueva tarea */
 :root{color-scheme:light dark;--navy:#1f4e79;--ink:light-dark(#1b1b1b,#ececea);--mut:light-dark(#6b6b6b,#a5a5a0);--line:light-dark(#e3e3df,#34343a);--bg:light-dark(#f6f6f3,#141417);--card:light-dark(#fff,#1d1d22);--soft:light-dark(#fbfbf9,#18181c);--chip:light-dark(#e9e9e4,#2a2a30);--red:#d03b3b;--amb:#e8a300;--grn:#0ca30c;--gry:#9a9a92}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
 header{background:var(--navy);color:#fff;padding:14px max(3vw,14px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 header h1{font-size:18px;margin:0}header .sub{font-size:12px;opacity:.8;margin-top:2px}
 .ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -235,14 +235,15 @@ $("#lf").addEventListener("submit",async e=>{e.preventDefault();const email=$("#
  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$("#lb").disabled=false;
  $("#lmsg").textContent=error?("No se pudo enviar: "+error.message):"Listo: revisá tu correo ("+email+") y tocá el enlace. Podés cerrar esta pestaña.";});
 $("#bo").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
-async function start(session){if(!session){showLogin();return}
+async function start(session){if(!session){showLogin();return}if(location.hash)history.replaceState(null,"",location.pathname);
  const{data:nm,error}=await sb.rpc("my_name");
  if(error||!nm){showLogin("El email "+session.user.email+" no está autorizado. Pedile a Daro que lo agregue.");await sb.auth.signOut();return}
  $("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=session.user.email;
  if(!ui.me&&PEOPLE.includes(nm)){ui.me=nm;saveUI()}
  db=mk();await refresh();
  if(!rt)rt=sb.channel("cambios").on("postgres_changes",{event:"*",schema:"public",table:"tasks"},soon).on("postgres_changes",{event:"*",schema:"public",table:"coms"},soon).on("postgres_changes",{event:"*",schema:"public",table:"log"},soon).subscribe();}
-let started=false;sb.auth.onAuthStateChange((ev,session)=>{if(ev==="SIGNED_OUT")return;if(session&&!started){started=true;start(session)}});
-sb.auth.getSession().then(({data})=>{if(!data.session)showLogin();});
+const hp=new URLSearchParams(location.hash.slice(1)+"&"+location.search.slice(1));const herr=hp.get("error_description");
+let started=false;sb.auth.onAuthStateChange((ev,session)=>{if(ev==="SIGNED_OUT")return;if(session&&!started){started=true;setTimeout(()=>start(session),0)}});
+sb.auth.getSession().then(({data})=>{if(!data.session)showLogin(herr?("El enlace no sirvió ("+herr.replace(/\+/g," ")+"). Pedí uno nuevo y abrilo una sola vez."):"");if(herr)history.replaceState(null,"",location.pathname)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&db)refresh()});
 }</script></body></html>
