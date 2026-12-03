@@ -65,7 +65,7 @@ dialog h2{margin:0;font-size:16px;padding:14px 16px;border-bottom:1px solid var(
 :focus-visible{outline:2px solid #4a90d9;outline-offset:2px}
 @media(max-width:600px){.stats{margin-left:0}.hr{align-items:flex-start;width:100%}.hr .l{justify-content:flex-start}.row{flex-wrap:wrap}.nc{margin-left:auto}}
 </style></head><body>
-<section id="login" hidden><form id="lf" class="lcard"><div class="ring big"><div>IT</div></div><h1>Seguimiento de cambios</h1><p>Configuración Nests · Team IT</p><label>Tu email<input type="email" id="le" required autocomplete="email" placeholder="nombre@nestshostels.com"></label><button class="btn" id="lb">Enviarme el enlace</button><div class="hint" id="lmsg"></div><div class="hint">Solo pueden entrar los emails autorizados. El enlace se pide una vez por navegador: después la sesión queda abierta.</div></form></section>
+<section id="login" hidden><form id="lf" class="lcard"><div class="ring big"><div>IT</div></div><h1>Seguimiento de cambios</h1><p>Configuración Nests · Team IT</p><label>Email<input type="email" id="le" required autocomplete="email" placeholder="nombre@nestshostels.com"></label><label>Contraseña<input type="password" id="lpw" required minlength="6" autocomplete="current-password"></label><button class="btn" id="lb">Entrar</button><button type="button" class="btn sec" id="lsu">Primera vez: crear mi contraseña</button><div class="hint" id="lmsg"></div><div class="hint">Solo pueden entrar los emails autorizados. Entrás una vez por navegador y la sesión queda abierta.</div></form></section>
 <div id="app" hidden><header><div class="ring" id="ring"><div id="pct">–</div></div><div><h1>Seguimiento de cambios</h1><div class="sub">Configuración Nests · Cloudbeds, Guest Experience y OTAs · Team IT</div></div>
 <div class="stats" id="stats"></div>
 <div class="hr"><div class="l"><span class="sync" id="sync"><i></i>Conectando…</span><span style="font-size:11px;opacity:.8" id="who"></span><button class="btn sec sm" id="bo">Salir</button><label style="font-size:12px">Soy <select id="me"><option value="">—</option><option>Daro</option><option>Rodri</option></select></label></div>
@@ -231,9 +231,12 @@ async function refresh(){if(busy){again=true;return}busy=true;
  busy=false;if(again){again=false;refresh()}}
 let rtT=null;const soon=()=>{clearTimeout(rtT);rtT=setTimeout(refresh,250)};
 function showLogin(msg){$("#app").hidden=true;$("#login").hidden=false;$("#lmsg").textContent=msg||""}
-$("#lf").addEventListener("submit",async e=>{e.preventDefault();const email=$("#le").value.trim().toLowerCase();if(!email)return;$("#lb").disabled=true;$("#lmsg").textContent="Enviando…";
- const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$("#lb").disabled=false;
- $("#lmsg").textContent=error?("No se pudo enviar: "+error.message):"Listo: revisá tu correo ("+email+") y tocá el enlace. Podés cerrar esta pestaña.";});
+async function doLogin(up){const email=$("#le").value.trim().toLowerCase(),password=$("#lpw").value;if(!email||password.length<6){$("#lmsg").textContent="Completá el email y una contraseña de al menos 6 caracteres.";return}
+ $("#lb").disabled=$("#lsu").disabled=true;$("#lmsg").textContent=up?"Creando…":"Entrando…";
+ const r=up?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});$("#lb").disabled=$("#lsu").disabled=false;
+ if(r.error){const m=r.error.message||"";$("#lmsg").textContent=/already registered|already exists/i.test(m)?"Ese email ya tiene contraseña: usá Entrar.":/Invalid login/i.test(m)?"Email o contraseña incorrectos.":/confirm/i.test(m)?"Falta desactivar la confirmación por email en Supabase.":"No se pudo: "+m;return}
+ if(up&&!r.data.session){$("#lmsg").textContent="Cuenta creada, pero Supabase pide confirmar por email: hay que desactivar esa opción.";return}}
+$("#lf").addEventListener("submit",e=>{e.preventDefault();doLogin(false)});$("#lsu").addEventListener("click",()=>doLogin(true));
 $("#bo").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
 async function start(session){if(!session){showLogin();return}if(location.hash)history.replaceState(null,"",location.pathname);
  const{data:nm,error}=await sb.rpc("my_name");
