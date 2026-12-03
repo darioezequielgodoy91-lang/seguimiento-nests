@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seguimiento de cambios — Configuración Nests</title><style>
+/* VOICE: tablero de trabajo del equipo de IT, sobrio y rápido
+   IDEA: la planilla de seguimiento de siempre, ahora compartida en vivo
+   PICTURE: la lista de tareas misma, con el anillo de avance arriba
+   COLOUR and TYPE: navy Nests, rojo urgente, ámbar consulta; system-ui
+   LAYOUT: cabecera navy, filtros, lista agrupada por tipo; panel de nueva tarea */
+:root{color-scheme:light dark;--navy:#1f4e79;--ink:light-dark(#1b1b1b,#ececea);--mut:light-dark(#6b6b6b,#a5a5a0);--line:light-dark(#e3e3df,#34343a);--bg:light-dark(#f6f6f3,#141417);--card:light-dark(#fff,#1d1d22);--soft:light-dark(#fbfbf9,#18181c);--chip:light-dark(#e9e9e4,#2a2a30);--red:#d03b3b;--amb:#e8a300;--grn:#0ca30c;--gry:#9a9a92}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:14px max(3vw,14px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header .sub{font-size:12px;opacity:.8;margin-top:2px}
+.ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring>div{width:46px;height:46px;border-radius:50%;background:var(--navy);display:grid;place-items:center;font-weight:700}
+.stats{display:flex;gap:16px;margin-left:auto;font-size:12px}.stats b{display:block;font-size:20px}
+.hr{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.hr .l{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.sync{font-size:11px;opacity:.9}.sync i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#bbb;margin-right:5px;vertical-align:middle}.sync.on i{background:#3ccf3c}.sync.err i{background:#ff6b6b}
+header select{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 8px;font-size:13px}header select option{color:#1b1b1b}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.banner{background:#fff3cd;color:#6b4b00;padding:9px 14px;font-size:13px;display:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tab{border:0;background:var(--chip);color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px}.tab.on{background:var(--navy);color:#fff}
+.tabs .sp{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.chip.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.chip .bar{width:40px;height:5px;background:var(--line);border-radius:3px;overflow:hidden}.chip .bar i{display:block;height:100%;background:var(--grn)}
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+select,input,textarea{padding:8px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:var(--card);color:var(--ink)}
+.tools input{flex:1;min-width:180px}
+.grp{margin:16px 0 6px;font-size:12px;font-weight:700;color:var(--mut)}
+.task{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;border-left:4px solid var(--gry)}
+.task.Urgente{border-left-color:var(--red)}.task.General{border-left-color:var(--navy)}.task.Consulta{border-left-color:var(--amb)}
+.task.done{opacity:.6}.task.done .c{text-decoration:line-through}
+.row{display:flex;gap:10px;align-items:center;padding:9px 12px;cursor:pointer}
+.st{border:0;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer;min-width:92px;font-weight:600;flex:none}
+.st.Pendiente{background:#ececea;color:#444}.st.En{background:#fde9b0;color:#6b4b00}.st.Hecho{background:#cdeccd;color:#0a5c0a}.st.No{background:#e3ecf6;color:#2c4a6b}
+.ct{flex:1}.c{font-weight:600}.m{font-size:12px;color:var(--mut);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{font-size:11px;padding:2px 7px;border-radius:5px;background:var(--chip);color:var(--ink)}
+.who{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600}.who.Daro{background:#dbe8f6;color:#1f4e79}.who.Rodri{background:#ecdff7;color:#5b2a86}
+.due{font-size:11px;padding:2px 7px;border-radius:5px;background:#eef3ea;color:#3d5a2a}.due.late{background:#fbe1df;color:#a32020;font-weight:600}
+.new{font-size:11px;color:#5b2a86}
+.nc{font-size:12px;color:var(--mut);white-space:nowrap}
+.det{border-top:1px solid var(--line);padding:10px 12px 12px;display:none;background:var(--soft);border-radius:0 0 10px 10px}
+.task.open .det{display:block}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:12px;color:var(--mut)}
+.ctl label{display:flex;gap:6px;align-items:center}
+.com{font-size:13px;padding:7px 9px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.com.st{background:transparent;border-style:dashed;color:var(--mut);padding:4px 9px}
+.com small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
+textarea{width:100%;min-height:64px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px;min-height:36px}
+.btn.sec{background:var(--chip);color:var(--ink)}.btn.dan{background:#b3261e}.btn.sm{padding:4px 10px;min-height:30px}
+.btn.sel{outline:2px solid var(--navy)}
+header .btn.sec{background:rgba(255,255,255,.16);color:#fff}
+.hint{font-size:12px;color:var(--mut);margin:4px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.f .w{grid-column:1/-1}
+.act .t{font-weight:600;font-size:12px;color:var(--ink)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(0,0,0,.4)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--navy)}.lcard{background:var(--card);border-radius:14px;padding:28px;width:min(400px,100%);display:flex;flex-direction:column;gap:12px}.lcard h1{margin:0;font-size:22px}.lcard p{margin:0;color:var(--mut)}.lcard label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}.ring.big{background:#3ccf3c}
+dialog h2{margin:0;font-size:16px;padding:14px 16px;border-bottom:1px solid var(--line)}dialog .bd{padding:14px 16px}dialog .ft{display:flex;gap:8px;justify-content:flex-end;padding:0 16px 14px}
+:focus-visible{outline:2px solid #4a90d9;outline-offset:2px}
+@media(max-width:600px){.stats{margin-left:0}.hr{align-items:flex-start;width:100%}.hr .l{justify-content:flex-start}.row{flex-wrap:wrap}.nc{margin-left:auto}}
+</style></head><body>
+<section id="login" hidden><form id="lf" class="lcard"><div class="ring big"><div>IT</div></div><h1>Seguimiento de cambios</h1><p>Configuración Nests · Team IT</p><label>Tu email<input type="email" id="le" required autocomplete="email" placeholder="nombre@nestshostels.com"></label><button class="btn" id="lb">Enviarme el enlace</button><div class="hint" id="lmsg"></div><div class="hint">Solo pueden entrar los emails autorizados. El enlace se pide una vez por navegador: después la sesión queda abierta.</div></form></section>
+<div id="app" hidden><header><div class="ring" id="ring"><div id="pct">–</div></div><div><h1>Seguimiento de cambios</h1><div class="sub">Configuración Nests · Cloudbeds, Guest Experience y OTAs · Team IT</div></div>
+<div class="stats" id="stats"></div>
+<div class="hr"><div class="l"><span class="sync" id="sync"><i></i>Conectando…</span><span style="font-size:11px;opacity:.8" id="who"></span><button class="btn sec sm" id="bo">Salir</button><label style="font-size:12px">Soy <select id="me"><option value="">—</option><option>Daro</option><option>Rodri</option></select></label></div>
+<div class="l"><button class="btn sec sm" id="bx">Exportar Excel</button><button class="btn sec sm" id="bi">Importar Excel</button><input type="file" id="fi" accept=".xlsx" hidden></div></div></header>
+<div class="banner" id="ro"></div>
+<main>
+<div class="tabs"><button class="tab" data-tab="tareas">Tareas</button><button class="tab" data-tab="act">Actividad</button><button class="tab" data-tab="log">Otros cambios</button><span class="sp"></span><button class="btn" id="bn">+ Nueva tarea</button></div>
+<div id="vt"><div class="chips" id="chips"></div>
+<div class="tools"><select id="fe" aria-label="Estado"><option value="abiertas">Pendientes y en curso</option><option value="todas">Todas</option><option value="Hecho">Hechas</option><option value="No aplica">No aplica</option></select>
+<select id="fr" aria-label="Responsable"><option value="">Cualquier responsable</option><option value="mias">Mis tareas</option><option>Daro</option><option>Rodri</option><option value="-">Sin asignar</option></select>
+<input id="fq" placeholder="Buscar hostel, tarea o comentario…" aria-label="Buscar"></div>
+<div class="hint">Tocá el estado para pasarlo a En curso o Hecho. Tocá la tarea para asignarla, ponerle fecha, editarla o comentar.</div>
+<div id="list"><div class="empty">Cargando tareas…</div></div></div>
+<div id="va" hidden><div class="hint">Últimos movimientos de los dos: estados, comentarios y tareas nuevas.</div><div id="actl"></div></div>
+<div id="vl" hidden><div class="card"><div class="hint">Anotá cualquier cambio que no esté en la lista.</div><div class="f"><label>Plataforma<select id="lp"></select></label><label>Hostel<input id="lh" placeholder="Opcional"></label><label class="w">Qué se cambió<textarea id="lt" placeholder="Qué se cambió, cómo estaba antes y cómo quedó…"></textarea></label></div><button class="btn" id="addlog" style="margin-top:8px">Agregar</button></div><div id="logl"></div></div>
+</main></div>
+<dialog id="dlg"><form id="tf"><h2 id="dt">Nueva tarea</h2><div class="bd"><div class="f">
+<label class="w">Cambio a hacer<textarea id="nc" required placeholder="Qué hay que cambiar y dónde"></textarea></label>
+<label>Plataforma<select id="np"></select></label>
+<label>Tipo<select id="nt"><option>Urgente</option><option>General</option><option selected>Por hostel</option><option>Consulta</option></select></label>
+<label class="w">Hostels<input id="nh" placeholder="Ej.: Puerto, Duque — o Todas"></label>
+<label>Responsable<select id="na"><option value="">Sin asignar</option><option>Daro</option><option>Rodri</option></select></label>
+<label>Fecha límite<input type="date" id="nd"></label>
+</div><div class="hint" id="derr"></div></div><div class="ft"><button type="button" class="btn sec" id="dc">Cancelar</button><button class="btn" id="ds">Guardar</button></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>{
+const PL=["Cloudbeds","Guest Experience","Expedia","Booking","Hostelworld","Agoda","Trip.com","Varias"];
+const EST=["Pendiente","En curso","Hecho","No aplica"],TIPOS=["Urgente","General","Por hostel","Consulta"],PEOPLE=["Daro","Rodri"];
+let T=[],C=[],L=[],db=null,user=null,uid="",canWrite=true,loaded=false,editId=null,confirmDel=null;
+let ui={tab:"tareas",pl:"Todas",est:"abiertas",resp:"",q:"",open:null,me:""};
+try{Object.assign(ui,JSON.parse(localStorage.getItem("nests-ui2")||"{}"))}catch(e){}
+const saveUI=()=>{try{localStorage.setItem("nests-ui2",JSON.stringify(ui))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toLocaleDateString("es-ES");
+const now=()=>new Date().toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"});
+const iso=()=>new Date().toISOString().slice(0,10);
+const fmtD=d=>d?d.split("-").reverse().join("/"):"";
+const setSync=(s,c)=>{const e=$("#sync");e.className="sync "+(c||"");e.innerHTML="<i></i>"+esc(s)};
+const ro=m=>{const b=$("#ro");b.textContent=m;b.style.display=m?"block":"none"};
+const coms=id=>C.filter(x=>x.tid===id).sort((a,b)=>a.at-b.at);
+function counts(l){const v=l.filter(t=>t.e!=="No aplica"),d=v.filter(t=>t.e==="Hecho").length;return{d,n:v.length,p:v.length?Math.round(100*d/v.length):0}}
+function head(){const c=counts(T),enc=T.filter(t=>t.e==="En curso").length;
+ $("#ring").style.background=`conic-gradient(#3ccf3c ${c.p*3.6}deg, rgba(255,255,255,.25) 0)`;$("#pct").textContent=loaded?c.p+"%":"–";
+ const mine=ui.me?T.filter(t=>t.asg===ui.me&&(t.e==="Pendiente"||t.e==="En curso")).length:null;
+ $("#stats").innerHTML=`<div><b>${c.d}</b>hechas</div><div><b>${enc}</b>en curso</div><div><b>${c.n-c.d-enc}</b>pendientes</div>`+(mine!==null?`<div><b>${mine}</b>mías abiertas</div>`:"");}
+function chips(){const all=[["Todas",T]].concat(PL.map(p=>[p,T.filter(t=>t.p===p)]));
+ $("#chips").innerHTML=all.map(([p,l])=>{const c=counts(l);return `<button class="chip ${ui.pl===p?"on":""}" data-pl="${esc(p)}">${esc(p)} <span>${c.d}/${c.n}</span><span class="bar"><i style="width:${c.p}%"></i></span></button>`}).join("");}
+function visible(){const q=ui.q.toLowerCase();return T.filter(t=>(ui.pl==="Todas"||t.p===ui.pl)
+ &&(ui.est==="todas"||(ui.est==="abiertas"?(t.e==="Pendiente"||t.e==="En curso"):t.e===ui.est))
+ &&(!ui.resp||(ui.resp==="-"?!t.asg:ui.resp==="mias"?t.asg===ui.me:t.asg===ui.resp))
+ &&(!q||(t.c+" "+t.h+" "+t.p+" "+coms(t.id).map(x=>x.t).join(" ")).toLowerCase().includes(q)))}
+function taskHTML(t){const cl=coms(t.id),nc=cl.filter(x=>x.k!=="st").length,late=t.due&&t.due<iso()&&t.e!=="Hecho"&&t.e!=="No aplica";
+ const done=t.e==="Hecho"||t.e==="No aplica";
+ return `<div class="task ${t.t.replace(" ","")} ${done?"done":""} ${ui.open===t.id?"open":""}" data-id="${esc(t.id)}">
+ <div class="row"><button class="st ${t.e.split(" ")[0]}" data-st="${esc(t.id)}" title="Cambiar estado">${esc(t.e)}</button>
+ <div class="ct"><div class="c">${esc(t.c)}</div><div class="m"><span class="badge">#${t.n} · ${esc(t.p)}</span><span>${esc(t.h)}</span>
+ ${t.asg?`<span class="who ${esc(t.asg)}">${esc(t.asg)}</span>`:""}${t.due?`<span class="due ${late?"late":""}">${late?"Vencida ":"Vence "}${esc(fmtD(t.due))}</span>`:""}
+ ${t.f&&done?`<span>· ${t.e==="Hecho"?"hecho":"cerrado"} el ${esc(t.f)}</span>`:""}${t.by?`<span class="new">· agregada por ${esc(t.by)}</span>`:""}</div></div>
+ <div class="nc">${nc?"💬 "+nc:""}</div></div>
+ <div class="det">${ui.open===t.id?detHTML(t,cl):""}</div></div>`}
+function detHTML(t,cl){return `<div class="ctl">Estado: ${EST.map(e=>`<button class="btn sec sm ${t.e===e?"sel":""}" data-set="${esc(t.id)}" data-v="${e}">${e}</button>`).join("")}</div>
+ <div class="ctl"><label>Responsable <select data-asg="${esc(t.id)}"><option value="">Sin asignar</option>${PEOPLE.map(p=>`<option ${t.asg===p?"selected":""}>${p}</option>`).join("")}</select></label>
+ <label>Fecha límite <input type="date" data-due="${esc(t.id)}" value="${esc(t.due||"")}"></label>
+ <button class="btn sec sm" data-edit="${esc(t.id)}">Editar</button>
+ ${confirmDel===t.id?`<span>¿Borrar la tarea? <button class="btn dan sm" data-del2="${esc(t.id)}">Sí, borrar</button> <button class="btn sec sm" data-nodel="1">No</button></span>`:`<button class="btn sec sm" data-del="${esc(t.id)}">Borrar</button>`}</div>
+ ${cl.map(x=>`<div class="com ${x.k==="st"?"st":""}"><small>${esc(x.f)}${x.who?" · "+esc(x.who):""}</small>${esc(x.t)}</div>`).join("")||'<div class="hint">Sin comentarios todavía.</div>'}
+ <textarea id="ta-${esc(t.id)}" placeholder="Cómo se hizo el cambio, qué quedó pendiente, con quién se habló…"></textarea>
+ <button class="btn" data-com="${esc(t.id)}" style="margin-top:6px">Agregar comentario</button>`}
+function list(){if(!loaded)return;const v=visible();let h="";
+ for(const tp of TIPOS){const g=v.filter(t=>t.t===tp).sort((a,b)=>a.n-b.n);if(!g.length)continue;h+=`<div class="grp">${tp} · ${g.length}</div>`+g.map(taskHTML).join("")}
+ $("#list").innerHTML=h||`<div class="empty">${T.length?"No hay tareas con ese filtro.":"Todavía no hay tareas cargadas."}</div>`;}
+function actView(){const name=id=>{const t=T.find(x=>x.id===id);return t?"#"+t.n+" "+t.c:"(tarea borrada)"};
+ const ev=C.map(x=>({at:x.at,f:x.f,who:x.who,t:x.t,h:name(x.tid),k:x.k})).concat(L.map(x=>({at:x.at,f:x.f,who:x.who,t:x.t,h:"Otros cambios · "+x.p+(x.h?" · "+x.h:"")})))
+  .sort((a,b)=>b.at-a.at).slice(0,60);
+ $("#actl").innerHTML=ev.map(x=>`<div class="com act ${x.k==="st"?"st":""}"><small>${esc(x.f)}${x.who?" · "+esc(x.who):""}</small><div class="t">${esc(x.h)}</div>${esc(x.t)}</div>`).join("")||'<div class="empty">Sin movimientos todavía.</div>';}
+function logView(){$("#logl").innerHTML=L.slice().sort((a,b)=>b.at-a.at).map(x=>`<div class="com"><small>${esc(x.f)} · ${esc(x.p)}${x.h?" · "+esc(x.h):""}${x.who?" · "+esc(x.who):""}</small>${esc(x.t)}</div>`).join("")||'<div class="hint">Todavía no hay cambios anotados.</div>';}
+function render(){head();document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===ui.tab));
+ $("#vt").hidden=ui.tab!=="tareas";$("#va").hidden=ui.tab!=="act";$("#vl").hidden=ui.tab!=="log";
+ $("#fe").value=ui.est;$("#fr").value=ui.resp;$("#fq").value=ui.q;$("#me").value=ui.me;
+ chips();list();if(ui.tab==="act")actView();if(ui.tab==="log")logView();}
+function fail(e){console.error(e);const m=String(e&&(e.message||e.code)||e);
+ if(/row-level security|permission|42501|JWT/i.test(m)){ro("Tu sesión no tiene permiso para guardar. Cerrá sesión y volvé a entrar con un email autorizado.")}else setSync("Error al guardar","err")}
+async function guard(fn){if(!db){ro("Todavía no estás conectado.");return false}
+ if(!ui.me){$("#me").focus();ro("Elegí arriba quién sos (Daro o Rodri) para que quede registrado quién hizo cada cambio.");return false}
+ try{setSync("Guardando…");await fn();setSync("En vivo · guardado","on");ro("");refresh();return true}catch(e){fail(e);return false}}
+const addCom=(tid,t,k)=>db.collection("coms").add({tid,t,k:k||"com",f:now(),at:Date.now(),who:ui.me});
+async function setStatus(id,v){const t=T.find(x=>x.id===id);if(!t||t.e===v)return;
+ await guard(async()=>{await db.doc("tasks/"+id).update({e:v,f:v==="Hecho"||v==="No aplica"?today():null,uAt:Date.now()});await addCom(id,"Estado → "+v,"st")});}
+async function saveTask(){const c=$("#nc").value.trim();if(!c){$("#derr").textContent="Escribí qué hay que cambiar.";return}
+ const d={c,p:$("#np").value,t:$("#nt").value,h:$("#nh").value.trim()||"Todas",asg:$("#na").value,due:$("#nd").value||""};
+ const ok=await guard(async()=>{if(editId){const o=T.find(x=>x.id===editId);await db.doc("tasks/"+editId).update({...d,uAt:Date.now()});
+   const ch=[];if(o.c!==d.c)ch.push("texto");if(o.p!==d.p)ch.push("plataforma");if(o.t!==d.t)ch.push("tipo");if(o.h!==d.h)ch.push("hostels");if(ch.length)await addCom(editId,"Editó "+ch.join(", "),"st")}
+  else{const n=T.reduce((m,x)=>Math.max(m,x.n||0),0)+1,id="t"+n+"-"+Math.random().toString(36).slice(2,6);
+   await db.doc("tasks/"+id).set({...d,n,e:"Pendiente",f:null,by:ui.me,cAt:Date.now(),uAt:Date.now()});await addCom(id,"Creó la tarea","st");ui.open=id;ui.est="abiertas";ui.pl="Todas"}});
+ if(ok)$("#dlg").close();}
+function openDlg(t){editId=t?t.id:null;$("#dt").textContent=t?"Editar tarea #"+t.n:"Nueva tarea";$("#derr").textContent="";
+ $("#nc").value=t?t.c:"";$("#np").value=t?t.p:(ui.pl!=="Todas"?ui.pl:"Cloudbeds");$("#nt").value=t?t.t:"Por hostel";$("#nh").value=t?t.h:"";$("#na").value=t?(t.asg||""):ui.me;$("#nd").value=t?(t.due||""):"";
+ $("#dlg").showModal();$("#nc").focus();}
+/* Excel */
+let XL=null;const xlsx=()=>XL||(XL=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;ko()};document.head.appendChild(s)}));
+async function exportar(){let X;try{X=await xlsx()}catch(e){setSync("No se pudo cargar Excel","err");return}
+ const rows=[["ID","Estado","Plataforma","Tipo","Hostels","Cambio a hacer","Responsable","Fecha límite","Fecha","Agregada por","Comentarios"]].concat(T.slice().sort((a,b)=>a.n-b.n).map(x=>[x.n,x.e,x.p,x.t,x.h,x.c,x.asg||"",fmtD(x.due),x.f||"",x.by||"",coms(x.id).map(c=>c.f+(c.who?" ("+c.who+")":"")+" — "+c.t).join("\n")]));
+ const lr=[["Fecha","Plataforma","Hostel","Quién","Qué se cambió"]].concat(L.slice().sort((a,b)=>a.at-b.at).map(x=>[x.f,x.p,x.h||"",x.who||"",x.t]));
+ const wb=X.utils.book_new(),w1=X.utils.aoa_to_sheet(rows);w1["!cols"]=[{wch:5},{wch:11},{wch:16},{wch:11},{wch:30},{wch:60},{wch:11},{wch:11},{wch:11},{wch:11},{wch:70}];
+ X.utils.book_append_sheet(wb,w1,"Tareas");const w2=X.utils.aoa_to_sheet(lr);w2["!cols"]=[{wch:16},{wch:16},{wch:20},{wch:10},{wch:80}];X.utils.book_append_sheet(wb,w2,"Otros cambios");
+ X.writeFile(wb,"Seguimiento_Nests_"+iso()+".xlsx");setSync("Excel descargado ✓","on")}
+const pAt=(f,k)=>{const m=String(f).match(/(\d+)\/(\d+)\/(\d+),?\s*(\d+):(\d+)/);if(!m)return Date.now()+k;const y=+m[3]<100?2000+ +m[3]:+m[3];return new Date(y,m[2]-1,+m[1],+m[4],+m[5]).getTime()+k};
+async function importar(file){let X;try{X=await xlsx()}catch(e){setSync("No se pudo cargar Excel","err");return}
+ const wb=X.read(await file.arrayBuffer()),r=X.utils.sheet_to_json(wb.Sheets["Tareas"]||{},{header:1}).slice(1),hdr=(X.utils.sheet_to_json(wb.Sheets["Tareas"]||{},{header:1})[0]||[]).map(String);
+ const col=n=>hdr.indexOf(n);const ci=col("Comentarios"),fi=col("Fecha")>=0?col("Fecha"):6;let n=0,nw=0;
+ await guard(async()=>{for(const row of r){const num=+row[0];if(!num)continue;const t=T.find(x=>x.n===num);const e=EST.includes(row[1])?row[1]:null;
+   const lines=String(row[ci>=0?ci:7]||"").split("\n").filter(Boolean).map(z=>{const i=z.indexOf(" — ");return i>0?{f:z.slice(0,i).replace(/ \((Daro|Rodri)\)$/,""),t:z.slice(i+3)}:{f:"",t:z}});
+   let id=t&&t.id;
+   if(!t){if(!row[5])continue;id="t"+num+"-"+Math.random().toString(36).slice(2,6);await db.doc("tasks/"+id).set({n:num,e:e||"Pendiente",p:row[2]||"Varias",t:TIPOS.includes(row[3])?row[3]:"Por hostel",h:row[4]||"",c:String(row[5]),asg:"",due:"",f:row[fi]||null,by:ui.me,cAt:Date.now(),uAt:Date.now()});nw++}
+   else if(e&&e!==t.e){await db.doc("tasks/"+id).update({e,f:row[fi]||null,uAt:Date.now()});n++}
+   const have=new Set(coms(id).map(c=>c.t+"|"+c.f));
+   let k=0;for(const l of lines){k++;if(have.has(l.t+"|"+l.f))continue;await db.collection("coms").add({tid:id,t:l.t,k:l.t.startsWith("Estado → ")?"st":"com",f:l.f,at:pAt(l.f,k),who:ui.me})}}
+  const o=wb.Sheets["Otros cambios"];if(o){const rr=X.utils.sheet_to_json(o,{header:1});const h2=(rr[0]||[]).map(String),tx=h2.indexOf("Qué se cambió");const have=new Set(L.map(x=>x.t));
+   for(const x of rr.slice(1)){const t=x[tx>=0?tx:3];if(!t||have.has(String(t)))continue;await db.collection("log").add({f:String(x[0]||""),p:x[1]||"",h:x[2]||"",t:String(t),who:ui.me,at:pAt(x[0],0)})}}});
+ setSync(`Importado: ${n} estados, ${nw} tareas nuevas ✓`,"on");}
+/* eventos */
+document.addEventListener("click",e=>{const b=e.target.closest("button,.row");if(!b)return;const d=b.dataset;
+ if(d.st){e.stopPropagation();const t=T.find(x=>x.id===d.st);setStatus(d.st,EST[(EST.indexOf(t.e)+1)%3]);return}
+ if(d.set){setStatus(d.set,d.v);return}
+ if(d.com){const ta=document.getElementById("ta-"+d.com),v=ta.value.trim();if(!v)return;guard(()=>addCom(d.com,v)).then(ok=>{if(ok)ta.value=""});return}
+ if(d.edit){openDlg(T.find(x=>x.id===d.edit));return}
+ if(d.del){confirmDel=d.del;list();return}if(d.nodel){confirmDel=null;list();return}
+ if(d.del2){const id=d.del2;guard(async()=>{await db.doc("tasks/"+id).delete();for(const c of coms(id))await db.doc("coms/"+c.id).delete()});confirmDel=null;return}
+ if(d.pl){ui.pl=d.pl;saveUI();render();return}
+ if(d.tab){ui.tab=d.tab;saveUI();render();return}
+ if(b.id==="bn"){openDlg(null);return}if(b.id==="dc"){$("#dlg").close();return}
+ if(b.id==="bx"){exportar();return}if(b.id==="bi"){$("#fi").click();return}
+ if(b.id==="addlog"){const t=$("#lt").value.trim();if(!t)return;guard(()=>db.collection("log").add({f:now(),p:$("#lp").value,h:$("#lh").value.trim(),t,who:ui.me,at:Date.now()})).then(ok=>{if(ok){$("#lt").value="";$("#lh").value=""}});return}
+ if(b.classList.contains("row")){const id=b.parentElement.dataset.id;ui.open=ui.open===id?null:id;confirmDel=null;saveUI();list();}});
+document.addEventListener("change",e=>{const d=e.target.dataset;
+ if(d.asg){const id=d.asg,v=e.target.value;guard(async()=>{await db.doc("tasks/"+id).update({asg:v,uAt:Date.now()});await addCom(id,v?"Asignó a "+v:"Quitó el responsable","st")});return}
+ if(d.due){const id=d.due,v=e.target.value;guard(async()=>{await db.doc("tasks/"+id).update({due:v,uAt:Date.now()});await addCom(id,v?"Fecha límite: "+fmtD(v):"Quitó la fecha límite","st")});}});
+$("#tf").addEventListener("submit",e=>{e.preventDefault();saveTask()});
+$("#fe").addEventListener("change",e=>{ui.est=e.target.value;saveUI();render()});
+$("#fr").addEventListener("change",e=>{ui.resp=e.target.value;saveUI();render()});
+$("#me").addEventListener("change",e=>{ui.me=e.target.value;saveUI();ro("");render()});
+$("#fq").addEventListener("input",e=>{ui.q=e.target.value;saveUI();list()});
+$("#fi").addEventListener("change",e=>{if(e.target.files[0])importar(e.target.files[0]);e.target.value=""});
+$("#lp").innerHTML=PL.map(p=>`<option>${p}</option>`).join("");$("#np").innerHTML=$("#lp").innerHTML;
+render();
+/* Supabase */
+const SB_URL="https://tbczpgffvcjcxgraygdi.supabase.co",SB_KEY="sb_publishable_IJWm-x7DbECGJrPKH3QR4Q_WwYxfvbr";
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const COLS={tasks:["n","p","t","h","c","e","f","asg","due","by"],coms:["tid","t","k","f","at","who"],log:["f","p","h","t","who","at"]};
+const clean=(tb,o)=>{const r={};for(const k of COLS[tb])if(k in o)r[k]=o[k];if(tb==="tasks"&&("uAt" in o))r.updated_at=new Date().toISOString();return r};
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const mk=()=>({
+ doc(path){const[tb,id]=path.split("/");return{
+  update:o=>sb.from(tb).update(clean(tb,o)).eq("id",id).then(ok),
+  set:o=>sb.from(tb).upsert({id,...clean(tb,o)}).then(ok),
+  delete:()=>sb.from(tb).delete().eq("id",id).then(ok)}},
+ collection(tb){return{add:o=>sb.from(tb).insert(clean(tb,o)).then(ok)}}});
+let rt=null,busy=false,again=false;
+async function refresh(){if(busy){again=true;return}busy=true;
+ try{const[a,b,c]=await Promise.all([sb.from("tasks").select("*"),sb.from("coms").select("*").limit(10000),sb.from("log").select("*")]);
+  T=ok(a);C=ok(b);L=ok(c);loaded=true;setSync("En vivo","on");render()}catch(e){console.error(e);setSync("Sin conexión","err")}
+ busy=false;if(again){again=false;refresh()}}
+let rtT=null;const soon=()=>{clearTimeout(rtT);rtT=setTimeout(refresh,250)};
+function showLogin(msg){$("#app").hidden=true;$("#login").hidden=false;$("#lmsg").textContent=msg||""}
+$("#lf").addEventListener("submit",async e=>{e.preventDefault();const email=$("#le").value.trim().toLowerCase();if(!email)return;$("#lb").disabled=true;$("#lmsg").textContent="Enviando…";
+ const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$("#lb").disabled=false;
+ $("#lmsg").textContent=error?("No se pudo enviar: "+error.message):"Listo: revisá tu correo ("+email+") y tocá el enlace. Podés cerrar esta pestaña.";});
+$("#bo").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
+async function start(session){if(!session){showLogin();return}
+ const{data:nm,error}=await sb.rpc("my_name");
+ if(error||!nm){showLogin("El email "+session.user.email+" no está autorizado. Pedile a Daro que lo agregue.");await sb.auth.signOut();return}
+ $("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=session.user.email;
+ if(!ui.me&&PEOPLE.includes(nm)){ui.me=nm;saveUI()}
+ db=mk();await refresh();
+ if(!rt)rt=sb.channel("cambios").on("postgres_changes",{event:"*",schema:"public",table:"tasks"},soon).on("postgres_changes",{event:"*",schema:"public",table:"coms"},soon).on("postgres_changes",{event:"*",schema:"public",table:"log"},soon).subscribe();}
+let started=false;sb.auth.onAuthStateChange((ev,session)=>{if(ev==="SIGNED_OUT")return;if(session&&!started){started=true;start(session)}});
+sb.auth.getSession().then(({data})=>{if(!data.session)showLogin();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&db)refresh()});
+}</script></body></html>
